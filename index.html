@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Design Transformation Week — London Schedule</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f1a;
+      --surface: #13162a;
+      --border: #252a45;
+      --text: #e8eaf6;
+      --muted: #8b90b8;
+      --accent: #7c6af7;
+      --accent2: #a78bfa;
+      --recorded-bg: #111f11;
+      --recorded-border: #2a422a;
+      --recorded-text: #86efac;
+      --tag-bg: #1e2340;
+      --tag-border: #2e3560;
+      --tag-text: #a5b4fc;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      padding: 1rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-weight: 700; font-size: 1rem;
+      color: var(--text); text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #7c6af7, #a78bfa);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 800; color: #fff;
+    }
+    .nav-logo span.highlight { color: var(--accent2); }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 3.5rem 2rem 2.5rem;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(124,106,247,0.15);
+      border: 1px solid rgba(124,106,247,0.35);
+      border-radius: 999px;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.78rem; font-weight: 600; color: var(--accent2);
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 800; line-height: 1.2; margin-bottom: 0.8rem;
+    }
+    .hero h1 span { color: var(--accent2); }
+    .hero p {
+      color: var(--muted); font-size: 0.95rem;
+      max-width: 580px; margin: 0 auto 0.6rem; line-height: 1.6;
+    }
+    .hero-legend {
+      display: flex; justify-content: center; gap: 1.5rem;
+      flex-wrap: wrap; margin-top: 1.2rem;
+    }
+    .legend-item {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .legend-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .legend-dot.live { background: var(--accent2); }
+    .legend-dot.recorded { background: #22c55e; }
+
+    /* TABS */
+    .tabs-wrapper {
+      padding: 0 2.5rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .tabs {
+      display: flex; gap: 0.5rem; flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+    }
+    .tab {
+      padding: 0.55rem 1.2rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      text-align: center; min-width: 90px;
+    }
+    .tab:hover { border-color: var(--accent); color: var(--text); }
+    .tab.active {
+      background: linear-gradient(135deg, #7c6af7, #a78bfa);
+      border-color: transparent; color: #fff;
+    }
+    .tab .day-name { display: block; font-size: 0.9rem; }
+    .tab .day-date { display: block; font-size: 0.75rem; opacity: 0.8; }
+
+    /* SCHEDULE */
+    .schedule-content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2.5rem 4rem;
+    }
+    .day-panel { display: none; }
+    .day-panel.active { display: block; }
+
+    /* Section dividers */
+    .section-divider {
+      display: flex; align-items: center; gap: 0.8rem;
+      margin: 1.8rem 0 1rem;
+    }
+    .section-divider:first-child { margin-top: 0; }
+    .section-divider-line { flex: 1; height: 1px; background: var(--border); }
+    .section-divider-label {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted); white-space: nowrap;
+    }
+    .section-divider-label.live-label { color: var(--accent2); }
+    .section-divider-label.recorded-label { color: var(--recorded-text); }
+
+    /* SESSION CARD */
+    .session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 0.75rem;
+      transition: border-color 0.2s;
+    }
+    .session-card:hover { border-color: #3a4070; }
+    .session-card.recorded {
+      background: var(--recorded-bg);
+      border-color: var(--recorded-border);
+    }
+    .session-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+    }
+    .session-left { flex: 1; }
+    .session-time-row {
+      display: flex; align-items: center; gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .session-time { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+    .session-title { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+    .session-badges { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .badge-fb        { background: rgba(124,106,247,0.2); color: #c4b5fd; border: 1px solid rgba(124,106,247,0.3); }
+    .badge-functional{ background: rgba(99,102,241,0.2);  color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3); }
+    .badge-hackathon { background: rgba(249,115,22,0.2);  color: #fdba74; border: 1px solid rgba(249,115,22,0.3); }
+    .badge-deepthink { background: rgba(34,197,94,0.15);  color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
+    .badge-recorded  {
+      background: rgba(34,197,94,0.15); color: #86efac;
+      border: 1px solid rgba(34,197,94,0.35);
+      display: inline-flex; align-items: center; gap: 0.3rem;
+    }
+    .badge-recorded::before { content: '●'; font-size: 0.55rem; color: #86efac; }
+
+    /* Sub-sessions */
+    .sub-sessions { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .sub-session {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      padding: 0.5rem 0.7rem;
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);
+    }
+    .sub-session-icon { color: var(--muted); font-size: 0.75rem; margin-top: 0.15rem; flex-shrink: 0; }
+    .sub-session-body { flex: 1; }
+    .sub-session-title { font-size: 0.88rem; font-weight: 600; color: var(--text); display: inline; margin-right: 0.4rem; }
+    .sub-session-duration { font-size: 0.78rem; color: var(--muted); display: inline; }
+    .sub-session-tools { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }
+    .tool-tag {
+      background: var(--tag-bg); border: 1px solid var(--tag-border);
+      color: var(--tag-text); font-size: 0.7rem; font-weight: 600;
+      padding: 0.15rem 0.5rem; border-radius: 5px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .details-soon { font-size: 0.82rem; color: var(--muted); font-style: italic; margin-top: 0.5rem; }
+
+    /* Break card */
+    .session-card.break-card {
+      background: transparent;
+      border: 1px dashed var(--border);
+      padding: 0.7rem 1.4rem;
+    }
+    .break-label { font-size: 0.82rem; color: var(--muted); font-style: italic; }
+
+    /* Submission card */
+    .badge-submit { background: rgba(251,191,36,0.15); color: #fcd34d; border: 1px solid rgba(251,191,36,0.3); }
+
+    /* FOOTER */
+    footer {
+      text-align: center; padding: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.8rem;
+    }
+    footer a { color: var(--accent2); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      nav { padding: 0.8rem 1rem; }
+      .tabs-wrapper, .schedule-content { padding-left: 1rem; padding-right: 1rem; }
+      .hero { padding: 2rem 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">AI</div>
+    <span><span class="highlight">Design</span> Transformation Week</span>
+  </a>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">🇬🇧 London Edition</div>
+  <h1>Weekly Schedule<br><span>5-Day Program</span></h1>
+  <p>All times in <strong>London time (GMT)</strong>. Facebook-wide sessions are attended live each evening. Design sessions from the previous day are available as recordings each morning.</p>
+  <div class="hero-legend">
+    <span class="legend-item"><span class="legend-dot live"></span> Live session</span>
+    <span class="legend-item"><span class="legend-dot recorded"></span> Recorded — watch at your own pace</span>
+  </div>
+</div>
+
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <div class="tab active" onclick="showDay('mon', this)">
+      <span class="day-name">Monday</span>
+      <span class="day-date">3/2</span>
+    </div>
+    <div class="tab" onclick="showDay('tue', this)">
+      <span class="day-name">Tuesday</span>
+      <span class="day-date">3/3</span>
+    </div>
+    <div class="tab" onclick="showDay('wed', this)">
+      <span class="day-name">Wednesday</span>
+      <span class="day-date">3/4</span>
+    </div>
+    <div class="tab" onclick="showDay('thu', this)">
+      <span class="day-name">Thursday</span>
+      <span class="day-date">3/5</span>
+    </div>
+    <div class="tab" onclick="showDay('fri', this)">
+      <span class="day-name">Friday</span>
+      <span class="day-date">3/6</span>
+    </div>
+  </div>
+</div>
+
+<div class="schedule-content">
+
+  <!-- ══════════ MONDAY 3/2 ══════════ -->
+  <div class="day-panel active" id="day-mon">
+
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label live-label">Monday 3/2 — Live</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="session-card">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕑 &nbsp;2:30 PM – 4:30 PM GMT</span>
+          </div>
+          <div class="session-title">Deep Thinking &amp; Applied Learning</div>
+          <div class="session-badges">
+            <span class="badge badge-deepthink">Deep Thinking · 2hr</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-card break-card">
+      <span class="break-label">☕ &nbsp;4:30 PM – 5:00 PM — Break (30m)</span>
+    </div>
+
+    <div class="session-card">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕔 &nbsp;5:00 PM – 6:30 PM GMT</span>
+          </div>
+          <div class="session-title">Facebook Level Programming</div>
+          <div class="session-badges">
+            <span class="badge badge-fb">FB Level · 90m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /day-mon -->
+
+
+  <!-- ══════════ TUESDAY 3/3 ══════════ -->
+  <div class="day-panel" id="day-tue">
+
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label recorded-label">▶ From Monday — Recorded Sessions</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕙 &nbsp;10:00 AM – 11:30 AM GMT</span>
+          </div>
+          <div class="session-title">Morning Classes</div>
+          <div class="session-badges">
+            <span class="badge badge-functional">Functional · 90m</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub-sessions">
+        <div class="sub-session">
+          <span class="sub-session-icon">▶</span>
+          <div class="sub-session-body">
+            <span class="sub-session-title">Navigating AI Tools at Meta</span>
+            <span class="sub-session-duration">· 30m</span>
+            <div class="sub-session-tools">
+              <span class="tool-tag">Various</span>
+            </div>
+          </div>
+        </div>
+        <div class="sub-session">
+          <span class="sub-session-icon">▶</span>
+          <div class="sub-session-body">
+            <span class="sub-session-title">Prompt Design</span>
+            <span class="sub-session-duration">· 60m</span>
+            <div class="sub-session-tools">
+              <span class="tool-tag">Devmate</span>
+              <span class="tool-tag">Jellybean</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-card break-card">
+      <span class="break-label">☕ &nbsp;11:30 AM – 12:00 PM — Break (30m)</span>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕧 &nbsp;12:00 PM – 2:00 PM GMT</span>
+          </div>
+          <div class="session-title">Afternoon Classes</div>
+          <div class="session-badges">
+            <span class="badge badge-functional">Functional · 2hr</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub-sessions">
+        <div class="sub-session">
+          <span class="sub-session-icon">▶</span>
+          <div class="sub-session-body">
+            <span class="sub-session-title">AI for Research Synthesis</span>
+            <span class="sub-session-duration">· 60m</span>
+            <div class="sub-session-tools">
+              <span class="tool-tag">Metamate</span>
+              <span class="tool-tag">NotebookLM</span>
+            </div>
+          </div>
+        </div>
+        <div class="sub-session">
+          <span class="sub-session-icon">▶</span>
+          <div class="sub-session-body">
+            <span class="sub-session-title">AI for Data Analytics</span>
+            <span class="sub-session-duration">· 60m</span>
+            <div class="sub-session-tools">
+              <span class="tool-tag">Datamate</span>
+              <span class="tool-tag">Analytics Agent</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-card break-card">
+      <span class="break-label">☕ &nbsp;2:00 PM – 2:30 PM — Break (30m)</span>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕑 &nbsp;2:30 PM – 4:30 PM GMT</span>
+          </div>
+          <div class="session-title">Deep Thinking</div>
+          <div class="session-badges">
+            <span class="badge badge-deepthink">Deep Thinking · 2hr</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label live-label">Tuesday 3/3 — Live</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="session-card">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕔 &nbsp;5:00 PM – 6:30 PM GMT</span>
+          </div>
+          <div class="session-title">Facebook Level Programming</div>
+          <div class="session-badges">
+            <span class="badge badge-fb">FB Level · 90m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /day-tue -->
+
+
+  <!-- ══════════ WEDNESDAY 3/4 ══════════ -->
+  <div class="day-panel" id="day-wed">
+
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label recorded-label">▶ From Tuesday — Recorded Sessions</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕙 &nbsp;10:00 AM – 11:30 AM GMT</span>
+          </div>
+          <div class="session-title">Morning Class</div>
+          <div class="session-badges">
+            <span class="badge badge-functional">Functional · 90m</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub-sessions">
+        <div class="sub-session">
+          <span class="sub-session-icon">▶</span>
+          <div class="sub-session-body">
+            <span class="sub-session-title">AI for Strategy</span>
+            <span class="sub-session-duration">· 90m</span>
+            <div class="sub-session-tools">
+              <span class="tool-tag">Metamate</span>
+              <span class="tool-tag">Manus</span>
+              <span class="tool-tag">Google Workspace Studio</span>
+              <span class="tool-tag">Claude Code</span>
+              <span class="tool-tag">Midjourney</span>
+              <span class="tool-tag">Nano Banana</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-card break-card">
+      <span class="break-label">☕ &nbsp;11:30 AM – 12:00 PM — Break (30m)</span>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕧 &nbsp;12:00 PM – 2:30 PM GMT</span>
+          </div>
+          <div class="session-title">Afternoon Classes</div>
+          <div class="session-badges">
+            <span class="badge badge-functional">Functional · 2.5hr</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub-sessions">
+        <div class="sub-session">
+          <span class="sub-session-icon">▶</span>
+          <div class="sub-session-body">
+            <span class="sub-session-title">Vibe Designing</span>
+            <span class="sub-session-duration">· 60m</span>
+            <div class="sub-session-tools">
+              <span class="tool-tag">Figma Make</span>
+              <span class="tool-tag">Figjam</span>
+            </div>
+          </div>
+        </div>
+        <div class="sub-session">
+          <span class="sub-session-icon">▶</span>
+          <div class="sub-session-body">
+            <span class="sub-session-title">Vibe Coding for Prototypes</span>
+            <span class="sub-session-duration">· 90m</span>
+            <div class="sub-session-tools">
+              <span class="tool-tag">Cursor</span>
+              <span class="tool-tag">XCode</span>
+              <span class="tool-tag">Android Studio</span>
+              <span class="tool-tag">Orchard</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-card break-card">
+      <span class="break-label">☕ &nbsp;2:30 PM – 3:00 PM — Break (30m)</span>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕒 &nbsp;3:00 PM – 5:00 PM GMT</span>
+          </div>
+          <div class="session-title">Deep Thinking &amp; Applied Learning</div>
+          <div class="session-badges">
+            <span class="badge badge-deepthink">Deep Thinking · 2hr</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label live-label">Wednesday 3/4 — Live</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="session-card">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕔 &nbsp;5:00 PM – 6:30 PM GMT</span>
+          </div>
+          <div class="session-title">Facebook Level Programming</div>
+          <div class="session-badges">
+            <span class="badge badge-fb">FB Level · 90m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /day-wed -->
+
+
+  <!-- ══════════ THURSDAY 3/5 ══════════ -->
+  <div class="day-panel" id="day-thu">
+
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label recorded-label">▶ From Wednesday — Recorded Sessions</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕙 &nbsp;10:00 AM – 11:30 AM GMT</span>
+          </div>
+          <div class="session-title">Morning Class</div>
+          <div class="session-badges">
+            <span class="badge badge-functional">Functional · 90m</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub-sessions">
+        <div class="sub-session">
+          <span class="sub-session-icon">▶</span>
+          <div class="sub-session-body">
+            <span class="sub-session-title">Leveraging AI Agents</span>
+            <span class="sub-session-duration">· 90m</span>
+            <div class="sub-session-tools">
+              <span class="tool-tag">Cursor</span>
+              <span class="tool-tag">Claude Code</span>
+              <span class="tool-tag">XCode</span>
+              <span class="tool-tag">Obsidian</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-card break-card">
+      <span class="break-label">☕ &nbsp;11:30 AM – 12:00 PM — Break (30m)</span>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕧 &nbsp;12:00 PM – 2:00 PM GMT</span>
+          </div>
+          <div class="session-title">Afternoon Class</div>
+          <div class="session-badges">
+            <span class="badge badge-functional">Functional · 2hr</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub-sessions">
+        <div class="sub-session">
+          <span class="sub-session-icon">▶</span>
+          <div class="sub-session-body">
+            <span class="sub-session-title">Designers Shipping Diffs</span>
+            <span class="sub-session-duration">· 120m</span>
+            <div class="sub-session-tools">
+              <span class="tool-tag">Devmate</span>
+              <span class="tool-tag">VSCode</span>
+              <span class="tool-tag">XCode</span>
+              <span class="tool-tag">Flipper</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-card break-card">
+      <span class="break-label">☕ &nbsp;2:00 PM – 2:30 PM — Break (30m)</span>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕑 &nbsp;2:30 PM – 4:30 PM GMT</span>
+          </div>
+          <div class="session-title">Deep Thinking &amp; Applied Learning</div>
+          <div class="session-badges">
+            <span class="badge badge-deepthink">Deep Thinking · 2hr</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label live-label">Thursday 3/5 — Live</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="session-card">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕔 &nbsp;5:00 PM – 6:30 PM GMT</span>
+          </div>
+          <div class="session-title">Facebook Level Programming</div>
+          <div class="session-badges">
+            <span class="badge badge-fb">FB Level · 90m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /day-thu -->
+
+
+  <!-- ══════════ FRIDAY 3/6 ══════════ -->
+  <div class="day-panel" id="day-fri">
+
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label recorded-label">▶ From Thursday — Recorded Sessions</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕙 &nbsp;10:00 AM – 11:30 AM GMT</span>
+          </div>
+          <div class="session-title">Hackathon Ideation &amp; Build</div>
+          <div class="session-badges">
+            <span class="badge badge-hackathon">Hackathon · 90m</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+      <p class="details-soon">Details coming soon!</p>
+    </div>
+
+    <div class="session-card break-card">
+      <span class="break-label">☕ &nbsp;11:30 AM – 12:00 PM — Break (30m)</span>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕧 &nbsp;12:00 PM – 2:00 PM GMT</span>
+          </div>
+          <div class="session-title">Hackathon Ideation &amp; Build</div>
+          <div class="session-badges">
+            <span class="badge badge-hackathon">Hackathon · 2hr</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+      <p class="details-soon">Details coming soon!</p>
+    </div>
+
+    <div class="session-card break-card">
+      <span class="break-label">☕ &nbsp;2:00 PM – 2:30 PM — Break (30m)</span>
+    </div>
+
+    <div class="session-card recorded">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕑 &nbsp;2:30 PM – 4:30 PM GMT</span>
+          </div>
+          <div class="session-title">Deep Thinking &amp; Applied Learning</div>
+          <div class="session-badges">
+            <span class="badge badge-deepthink">Deep Thinking · 2hr</span>
+            <span class="badge badge-recorded">Recorded</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label live-label">Friday 3/6 — Live</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="session-card">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕔 &nbsp;4:00 PM – 4:30 PM GMT</span>
+          </div>
+          <div class="session-title">Hackathon Idea Submission</div>
+          <div class="session-badges">
+            <span class="badge badge-submit">Submission · 30m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-card">
+      <div class="session-header">
+        <div class="session-left">
+          <div class="session-time-row">
+            <span class="session-time">🕔 &nbsp;5:00 PM – 6:30 PM GMT</span>
+          </div>
+          <div class="session-title">Facebook Level Programming</div>
+          <div class="session-badges">
+            <span class="badge badge-fb">FB Level · 90m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /day-fri -->
+
+
+</div><!-- /schedule-content -->
+
+<footer>
+  <p>AI Design Transformation Week &nbsp;·&nbsp; <a href="https://aitransformationweek.manus.space/">aitransformationweek.manus.space</a> &nbsp;·&nbsp; London Schedule (GMT) &nbsp;·&nbsp; ©2026 Meta</p>
+</footer>
+
+<script>
+  function showDay(day, el) {
+    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('day-' + day).classList.add('active');
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>
